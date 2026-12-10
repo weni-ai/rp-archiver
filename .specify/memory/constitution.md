@@ -1,45 +1,24 @@
 <!--
 Sync Impact Report
-- Version change: 1.0.0 → 2.0.0 (MAJOR: Principle I redefined to admit specs without a
-  product spec and the SDD Lite cycle; Principles II, VII, VIII, XI, XII, XV, XVI
-  materially rewritten; five principles added)
+- Version change: 2.0.0 → 2.1.0 (MINOR: Principle III expanded with the 2,000-line pull
+  request size limit from the root constitution; Development Workflow & Quality Gates
+  updated accordingly)
 - Modified principles:
-  - I. Specification Traceability: two origins (derived from a product spec, or born in
-    engineering with "## Origin Without Product Spec"); full and lite cycles, chosen by
-    complexity, not by origin
-  - II. No Silent Divergence: scoped to specs derived from a product spec
-  - VII. Never Trust the Client: no interpolation into queries, commands, templates, file
-    paths, S3 keys, or outbound URLs; authenticity, expiry, and replay checks for any
-    inbound callback or token; /metrics exception reinforced and moved to Principle XVII
-  - VIII. Fail Gracefully and Predictably: atomic multi-step writes, no premature external
-    side effects
-  - XI. Scalability and Peak Load: bounded and indexed queries, no N+1 loops, no OS
-    processes in HTTP handlers, scope-keyed caches with TTL
-  - XII. Observability and Diagnosable Errors: errors MUST NOT be silently swallowed
-  - XV. Tests Exercise Flows: real entry point and persistence; cross-org refusal paths;
-    S3 handling moved to Principle XVIII
-  - XVI. Explicit Over Clever: comment and language rules moved to Principle XX
-- Added principles:
-  - XVII. Explicit, Scoped Authorization (backend; justified exception for /metrics)
-  - XVIII. Verification Integrity (root)
-  - XIX. Proportional Design (root)
-  - XX. Code Clarity and Language (root)
-  - XXI. Backward-Compatible Data Evolution (backend; adapted, schema owned by RapidPro)
-- Added sections: none (Development Workflow & Quality Gates gained lite-cycle and
-  security gates)
+  - III. Version Control and Review: pull requests MUST stay below 2,000 changed lines
+    (additions plus deletions), excluding machine-generated artifacts, with larger
+    changes split into smaller, reviewable PRs
+- Added principles: none
+- Added sections: none
 - Removed sections: none
 - Templates requiring updates (not modified by setup-engineering):
   - ✅ .specify/templates/plan-template.md: Constitution Check derives gates from this file
-  - ⚠ .specify/templates/spec-template.md: still the stock Speckit template; it has neither
-    "## Inheritance from Product Spec" nor "## Origin Without Product Spec" (Principle I).
-    Install the vtex-cx-engineering preset, which replaces it
+  - ✅ .specify/presets/vtex-cx-engineering/templates/spec-template.md: preset installed
+    with the origin gate for Principle I
   - ⚠ .specify/templates/tasks-template.md: marks tests as OPTIONAL; Principle XV prevails
     and requires flow-test tasks for every user story in the full cycle
 - Follow-up TODOs:
   - TODO(PRODUCT_SPEC_REPO): identify the product spec repository and tagging convention
     referenced by Principles I and II
-  - TODO(SPECKIT_PRESET): install the vtex-cx-engineering preset (spec-template and
-    speckit.specify with the origin gate)
   - TODO(BRANCH_PROTECTION): confirm that main on weni-ai/rp-archiver blocks direct pushes
     and requires 1 approval + the CI "Test" check (could not be verified locally)
   - TODO(MERGE_STRATEGY): choose a merge strategy whose resulting commits on main comply
@@ -76,7 +55,7 @@ Sync Impact Report
     LIMIT 1000000) (XVI)
 
 Provenance:
-- Source: weni-ai/vtex-cx-engineering-constitutions (main @ 6db621b)
+- Source: weni-ai/vtex-cx-engineering-constitutions (main)
 - Bases: base-constitution.md, backend/base-constitution.md
 - Domains: backend
 - Project layer: weni-ai/rp-archiver (Go batch worker; fork of nyaruka/rp-archiver)
@@ -170,14 +149,19 @@ through amendments keeps every decision traceable to an agreed change.
 All code MUST enter `main` of `weni-ai/rp-archiver` through a pull request. A merge MUST
 require at least one approved review and a green CI run of the `CI` workflow
 (`.github/workflows/ci.yml`). Direct pushes to `main` MUST be blocked by GitHub branch
-protection. Production release tags (`X.Y.Z`, no suffix), which deploy through
+protection. Pull requests MUST stay below 2,000 changed lines (additions plus deletions),
+excluding machine-generated artifacts (such as `go.sum`); larger changes MUST be split into
+smaller, reviewable pull requests (stacked or sequential), each leaving `main` in a
+working state. Production release tags (`X.Y.Z`, no suffix), which deploy through
 `.github/workflows/build-rp-archiver-push-tag-*.yaml`, MUST point to a commit reachable
 from `main`; `-develop` and `-staging` tags MAY point to unmerged branches for pre-merge
 validation.
 
 **Rationale:** The policy is only real when the platform enforces it. Peer review and a
 protected `main` keep history auditable; tying production tags to `main` keeps the
-deployment path from bypassing review.
+deployment path from bypassing review. Keeping pull requests under 2,000 changed lines
+preserves both human and automated review quality, avoids silent skips from diff-size
+limits, reduces merge conflicts, and makes regressions easier to isolate and revert.
 
 ### IV. Commit Messages
 
@@ -647,8 +631,8 @@ that does not exist yet, or deletes using one that has already changed meaning.
 
 Every pull request MUST pass these gates before merge, whichever cycle produced it:
 
-1. Reviewed and approved by at least one person, with the CI `Test` job green
-   (Principle III).
+1. Reviewed and approved by at least one person, with the CI `Test` job green, and
+   under 2,000 changed lines excluding machine-generated artifacts (Principle III).
 2. Commits follow Conventional Commits, apart from the upstream-import exception
    (Principle IV).
 3. Scope limited to the stated change; upstream merges are isolated (Principle V).
@@ -694,4 +678,4 @@ Compliance is verified at three points: the Constitution Check gate in every ful
 pull request review against the quality gates above, which is the only gate for
 lite-cycle changes.
 
-**Version**: 2.0.0 | **Ratified**: 2026-10-06 | **Last Amended**: 2026-11-24
+**Version**: 2.1.0 | **Ratified**: 2026-10-06 | **Last Amended**: 2026-12-09
