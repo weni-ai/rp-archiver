@@ -1,3 +1,7 @@
+1.6.1
+----------
+ * Changed: Upgrade Go toolchain from 1.23 to 1.27 (go.mod, CI golang:1.27.5-trixie, Dockerfile golang:1.27-alpine3.25)
+
 1.6.0
 ----------
  * feat: archiving by org priorization
