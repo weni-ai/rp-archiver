@@ -1,4 +1,4 @@
-FROM golang:1.23-alpine3.20 AS builder
+FROM golang:1.27-alpine3.25 AS builder
 
 WORKDIR /src
 
