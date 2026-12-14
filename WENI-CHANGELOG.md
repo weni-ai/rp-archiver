@@ -1,3 +1,7 @@
+1.8.0
+----------
+ * feat: S3 default credential chain (IRSA) when ARCHIVER_AWS_* keys are absent
+
 1.7.0
 ----------
  * feat: call recordings retention step

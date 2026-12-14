@@ -446,23 +446,31 @@ func TestDeleteExpiredCallRecordings_BoundedMemory(t *testing.T) {
 
 func TestNewCallRecordingsS3Client_Config(t *testing.T) {
 	config := recordingConfig()
-	config.S3Endpoint = "https://s3.amazonaws.com"
+	config.S3Endpoint = "https://s3.example.test"
 	config.S3Region = "us-east-1"
 	config.S3DisableSSL = true
 	config.S3ForcePathStyle = true
+	config.AWSAccessKeyID = "AKIDCALLRECORDINGSTEST"
+	config.AWSSecretAccessKey = "call-recordings-test-secret"
 
-	awsConfig := callRecordingsAWSConfig(config)
+	sessionCfg, mode, err := callRecordingsSessionConfig(config)
+	require.NoError(t, err)
+	assert.Equal(t, S3CredentialsStaticKeys, mode)
+	assert.Equal(t, "sa-east-1", aws.StringValue(sessionCfg.Region))
+	assert.Equal(t, callRecordingsS3MaxRetries, aws.IntValue(sessionCfg.MaxRetries))
+	assert.Equal(t, 3, aws.IntValue(sessionCfg.MaxRetries))
+	assert.Nil(t, sessionCfg.Endpoint)
+	assert.Nil(t, sessionCfg.DisableSSL)
+	assert.Nil(t, sessionCfg.S3ForcePathStyle)
 
-	assert.Equal(t, "sa-east-1", aws.StringValue(awsConfig.Region))
-	assert.Equal(t, callRecordingsS3MaxRetries, aws.IntValue(awsConfig.MaxRetries))
-	assert.Equal(t, 3, aws.IntValue(awsConfig.MaxRetries))
-	assert.Equal(t, config.S3Endpoint, aws.StringValue(awsConfig.Endpoint))
-	assert.True(t, aws.BoolValue(awsConfig.DisableSSL))
-	assert.True(t, aws.BoolValue(awsConfig.S3ForcePathStyle))
-
-	creds, err := awsConfig.Credentials.Get()
+	creds, err := sessionCfg.Credentials.Get()
 	require.NoError(t, err)
 	assert.Equal(t, config.AWSAccessKeyID, creds.AccessKeyID)
+
+	serviceCfg := s3ServiceConfig(config)
+	assert.Equal(t, config.S3Endpoint, aws.StringValue(serviceCfg.Endpoint))
+	assert.True(t, aws.BoolValue(serviceCfg.DisableSSL))
+	assert.True(t, aws.BoolValue(serviceCfg.S3ForcePathStyle))
 }
 
 func TestNewCallRecordingsS3Client_BucketUnreachable(t *testing.T) {
