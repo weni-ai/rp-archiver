@@ -39,8 +39,8 @@ For writing of archives, Archiver needs access to an S3 bucket, you can configur
  * `ARCHIVER_S3_REGION`: The region for your S3 bucket (ex: `ew-west-1`)
  * `ARCHIVER_S3_BUCKET`: The name of your S3 bucket (ex: `dl-archiver-test"`)
  * `ARCHIVER_S3_ENDPOINT`: The S3 endpoint we will write archives to (default "https://s3.amazonaws.com")
- * `ARCHIVER_AWS_ACCESS_KEY_ID`: The AWS access key id used to authenticate to AWS
- * `ARCHIVER_AWS_SECRET_ACCESS_KEY` The AWS secret access key used to authenticate to AWS
+ * `ARCHIVER_AWS_ACCESS_KEY_ID`: The AWS access key id used to authenticate to AWS. Optional when both this and the secret are unset (or left at the non-functional placeholders): S3 then uses the default credential chain (IRSA on the pod)
+ * `ARCHIVER_AWS_SECRET_ACCESS_KEY`: The AWS secret access key used to authenticate to AWS. Must be set together with the access key; setting only one refuses startup
 
 Recommended settings for error reporting:
 
@@ -60,7 +60,7 @@ Operational notes:
 
  * Set these options on a single deployment only. Instances that archive inactive orgs keep the period at `0`.
  * Run the first cycle with `ARCHIVER_CALL_RECORDINGS_DRY_RUN=true` and check the `call recordings retention completed` log line.
- * The step signs requests with `ARCHIVER_AWS_ACCESS_KEY_ID` / `ARCHIVER_AWS_SECRET_ACCESS_KEY`. That IAM user needs `s3:ListBucket` restricted to the recordings prefix and `s3:DeleteObject` on `<bucket>/recordings/*`. The startup check lists one key under the prefix, so no other permission is needed.
+ * The step signs with the same credentials as archive upload: static keys when both `ARCHIVER_AWS_*` values are set, otherwise the default credential chain (the `flows` IRSA role on Weni deployments). That identity needs `s3:ListBucket` restricted to the recordings prefix and `s3:DeleteObject` on `<bucket>/recordings/*`. The startup check lists one key under the prefix, so no other permission is needed.
  * If the bucket is versioned, deletions only add delete markers; the bucket needs a noncurrent-version expiration rule.
 
 # Development

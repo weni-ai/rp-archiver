@@ -1,3 +1,7 @@
+1.8.0
+----------
+ * feat: S3 default credential chain (IRSA) when ARCHIVER_AWS_* keys are absent
+
 1.7.1
 ----------
  * Changed: Upgrade Go toolchain from 1.23 to 1.27 (go.mod, CI golang:1.27.5-trixie, Dockerfile golang:1.27-alpine3.25)
