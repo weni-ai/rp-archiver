@@ -1,6 +1,12 @@
-1.6.1
+1.7.1
 ----------
  * Changed: Upgrade Go toolchain from 1.23 to 1.27 (go.mod, CI golang:1.27.5-trixie, Dockerfile golang:1.27-alpine3.25)
+
+1.7.0
+----------
+ * feat: call recordings retention step
+ * feat: ARCHIVER_CALL_RECORDINGS_* configuration
+ * feat: archiver_call_recordings_* metrics
 
 1.6.0
 ----------

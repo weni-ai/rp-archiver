@@ -19,7 +19,7 @@
   - Any compile errors, `go vet` findings, or deprecated API usage introduced by Go 1.27 are fixed, or explicitly justified in this spec.
   - Dependencies and standard library usage are checked for known vulnerabilities (e.g. `govulncheck ./...`) per Principle VI and Quality Gate 9.
   - `.specify/memory/constitution.md` reflects Go `1.27` in "Technology & Operational Constraints", removes `TODO(GO_TOOLCHAIN)` from the Sync Impact Report, and bumps its version by a PATCH increment (`2.1.0` → `2.1.1`) via pull request.
-  - `WENI-CHANGELOG.md` records the toolchain upgrade under the release version that ships it (next version after `1.6.0`).
+  - `WENI-CHANGELOG.md` records the toolchain upgrade as `1.7.1`, the next patch after `1.7.0`.
   - Rollback is reverting the change to Go 1.23 with no schema or data impact.
 
 ## Scope in This Repository
@@ -42,7 +42,7 @@
 - `.github/workflows/ci.yml` — runs the `Test` job in container `golang:1.25-trixie` with a `postgres:15-alpine` service, executing `go test -p=1 -coverprofile=coverage.text -covermode=atomic ./...`. This mismatches `go.mod` and `docker/Dockerfile`.
 - `docker/Dockerfile` — multi-stage build using `FROM golang:1.23-alpine3.20 AS builder` to compile `./cmd/rp-archiver/*.go` into `/bin/rp-archiver`, then copies the binary into `FROM alpine:3.20` with `tzdata` installed.
 - `.specify/memory/constitution.md` — currently at version `2.1.0`; states `Go, at the version declared in go.mod (currently 1.23.0)` under "Technology & Operational Constraints" and lists `TODO(GO_TOOLCHAIN): CI uses golang:1.25 while go.mod and docker/Dockerfile use 1.23` in the Sync Impact Report.
-- `WENI-CHANGELOG.md` — latest entry is `1.6.0`; previous Go 1.23 upgrade was recorded under `1.2.4-archiver-7.1.1`.
+- `WENI-CHANGELOG.md` — latest entry on `main` is `1.7.0` (call recordings retention); previous Go 1.23 upgrade was recorded under `1.2.4-archiver-7.1.1`.
 - `README.md` — documents build/test commands (`go build`, `go test ./... -p=1`) without pinning a Go version; no change required.
 - `cmd/rp-archiver/` and `archives/` — single Go binary and domain package (`archives.go`, `config.go`, `messages.go`, `metrics.go`, `runs.go`, `s3.go`, `utils.go`, `archives_test.go`). No functional changes are planned unless Go 1.27 surfaces compile errors, `go vet` findings, or deprecated API issues.
 
@@ -56,7 +56,7 @@
 | `.github/workflows/ci.yml` | modified | Update `jobs.test.container.image` from `golang:1.25-trixie` to `golang:1.27.5-trixie` to align CI with Go 1.27. |
 | `docker/Dockerfile` | modified | Update `builder` stage base image from `golang:1.23-alpine3.20` to an existing Go 1.27 Alpine tag (keeping runtime stage on `alpine:3.20` unless required to change). |
 | `.specify/memory/constitution.md` | modified | Update Go version to `1.27` in "Technology & Operational Constraints", remove `TODO(GO_TOOLCHAIN)` from the Sync Impact Report, update `Last Amended`, and bump version `2.1.0` → `2.1.1` (PATCH). |
-| `WENI-CHANGELOG.md` | modified | Record the Go 1.27 toolchain upgrade under the next release version (after `1.6.0`). |
+| `WENI-CHANGELOG.md` | modified | Record the Go 1.27 toolchain upgrade as patch `1.7.1`, above the `1.7.0` call recordings release already on `main`. |
 | `cmd/rp-archiver/` / `archives/` | conditional (only if required) | Fix any compile errors, `go vet` findings, or deprecated API usage introduced by Go 1.27; otherwise untouched. |
 
 ### Flow
@@ -80,7 +80,7 @@ No public interface (archive JSONL format, S3 object key layout/metadata, `archi
 
 | Interface | Change | Version impact | Backward compatible |
 |-----------|--------|----------------|---------------------|
-| All public interfaces (Principle XIII) | unchanged | patch (toolchain-only release, e.g. `1.6.1`) | yes |
+| All public interfaces (Principle XIII) | unchanged | patch (toolchain-only release `1.7.1`, after `1.7.0` on `main`) | yes |
 
 **Consumers affected**: None. RapidPro, S3 archive consumers, operators, and Prometheus dashboards see no contract changes.
 
@@ -114,7 +114,7 @@ Unchanged. Existing PostgreSQL `context.Context` deadlines (`CommonTimeout`, `Ro
 | Any Go 1.27 compile errors, `go vet` findings, or deprecated API usage are fixed or justified. | Verified by clean `go build ./...`, `go vet ./...`, and `go test -p=1 ./...` output under Go 1.27. |
 | Dependencies checked for known vulnerabilities. | Run `govulncheck ./...` and record findings/resolution in the PR. |
 | Constitution updated and `TODO(GO_TOOLCHAIN)` removed. | Inspect `.specify/memory/constitution.md` for `1.27`, removed `TODO(GO_TOOLCHAIN)`, updated Sync Impact Report, and version `2.1.1`. |
-| `WENI-CHANGELOG.md` updated under release version. | Inspect `WENI-CHANGELOG.md` for the new release entry above `1.6.0`. |
+| `WENI-CHANGELOG.md` updated under release version. | Inspect `WENI-CHANGELOG.md` for the `1.7.1` entry above `1.7.0`. |
 | Rollback reverts to Go 1.23 with no schema or data impact. | Confirm zero database schema, migration, or archive format changes in the PR diff. |
 
 **Flow coverage**: The existing end-to-end flow suite in `archives/archives_test.go` (`go test -p=1 ./...` against real PostgreSQL) exercises archive building (monthly/daily messages and runs), monthly rollups, S3 upload + `archives_archive` persistence, record deletion, broadcast deletion, and org selection.
@@ -127,8 +127,8 @@ Unchanged. Existing PostgreSQL `context.Context` deadlines (`CommonTimeout`, `Ro
 
 - **Rollout**:
   1. Merge the pull request into `main` after at least one approved review and a green CI `Test` job on `golang:1.27.5-trixie`.
-  2. Validate in pre-production using `-develop` / `-staging` release tags via `.github/workflows/build-rp-archiver-push-tag-*.yaml` before cutting the unsuffixed production release tag (e.g. `1.6.1`).
-- **Rollback**: Revert the pull request commit(s) to restore Go `1.23.0` (`go.mod`, `docker/Dockerfile`, `.specify/memory/constitution.md`) and `golang:1.25-trixie` (`.github/workflows/ci.yml`), or redeploy the previous container image tag (`1.6.0`). Because no database schema, archive format, S3 key layout, or configuration contract changes, rollback is immediate and has zero data impact.
+  2. Validate in pre-production using `-develop` / `-staging` release tags via `.github/workflows/build-rp-archiver-push-tag-*.yaml` before cutting the unsuffixed production release tag (`1.7.1`).
+- **Rollback**: Revert the pull request commit(s) to restore the previous Go toolchain pins, or redeploy the previous container image tag (`1.7.0`). Call recordings retention from `1.7.0` stays in place. Because this change has no database schema, archive format, S3 key layout, or configuration contract changes, rollback is immediate and has zero data impact.
 
 ## Constitution Alignment
 
