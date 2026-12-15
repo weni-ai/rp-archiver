@@ -1,12 +1,8 @@
 <!--
 Sync Impact Report
-- Version change: 2.0.0 → 2.1.0 (MINOR: Principle III expanded with the 2,000-line pull
-  request size limit from the root constitution; Development Workflow & Quality Gates
-  updated accordingly)
-- Modified principles:
-  - III. Version Control and Review: pull requests MUST stay below 2,000 changed lines
-    (additions plus deletions), excluding machine-generated artifacts, with larger
-    changes split into smaller, reviewable PRs
+- Version change: 2.1.0 → 2.1.1 (PATCH: updated Go toolchain version in Technology &
+  Operational Constraints from 1.23.0 to 1.27 and resolved TODO(GO_TOOLCHAIN))
+- Modified principles: none
 - Added principles: none
 - Added sections: none
 - Removed sections: none
@@ -36,7 +32,6 @@ Sync Impact Report
   - TODO(PEAK_LOAD): declare current peak figures (Principle XI)
   - TODO(CHANGELOG_FORMAT): decide whether WENI-CHANGELOG.md adopts Keep a Changelog
     categories (Principle XIV)
-  - TODO(GO_TOOLCHAIN): CI uses golang:1.25 while go.mod and docker/Dockerfile use 1.23
 - Project adaptation to review: Principle I recommends the full cycle for deletion,
   contract, and cross-org concurrency changes. This SHOULD is a project choice, not a
   base rule
@@ -604,7 +599,7 @@ that does not exist yet, or deletes using one that has already changed meaning.
 
 ## Technology & Operational Constraints
 
-- **Language and layout**: Go, at the version declared in `go.mod` (currently `1.23.0`).
+- **Language and layout**: Go, at the version declared in `go.mod` (currently `1.27`).
   A single binary is built from `cmd/rp-archiver`, with domain logic in package
   `archives`.
 - **Database**: PostgreSQL with the RapidPro schema, accessed through `sqlx` and
@@ -678,4 +673,4 @@ Compliance is verified at three points: the Constitution Check gate in every ful
 pull request review against the quality gates above, which is the only gate for
 lite-cycle changes.
 
-**Version**: 2.1.0 | **Ratified**: 2026-10-06 | **Last Amended**: 2026-12-09
+**Version**: 2.1.1 | **Ratified**: 2026-10-06 | **Last Amended**: 2026-12-11

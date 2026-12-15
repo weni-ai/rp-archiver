@@ -182,8 +182,8 @@ func TestCreateMsgArchive(t *testing.T) {
 
 	// should have no records and be an empty gzip file
 	assert.Equal(t, 0, task.RecordCount)
-	assert.Equal(t, int64(23), task.Size)
-	assert.Equal(t, "f0d79988b7772c003d04a28bd7417a62", task.Hash)
+	assert.Equal(t, int64(20), task.Size)
+	assert.Equal(t, "163be0a88c70ca629fd516dbaadad96a", task.Hash)
 
 	DeleteArchiveFile(task)
 
@@ -194,9 +194,9 @@ func TestCreateMsgArchive(t *testing.T) {
 
 	// should have two records, second will have attachments
 	assert.Equal(t, 3, task.RecordCount)
-	assert.Equal(t, int64(483), task.Size)
+	assert.Equal(t, int64(482), task.Size)
 	assert.Equal(t, time.Date(2017, 8, 12, 0, 0, 0, 0, time.UTC), task.StartDate)
-	assert.Equal(t, "6fe9265860425cf1f9757ba3d91b1a05", task.Hash)
+	assert.Equal(t, "480f7a3d17a2df910f116e97ee19d673", task.Hash)
 	assertArchiveFile(t, task, "messages1.jsonl")
 
 	DeleteArchiveFile(task)
@@ -214,8 +214,8 @@ func TestCreateMsgArchive(t *testing.T) {
 
 	// should have one record
 	assert.Equal(t, 1, task.RecordCount)
-	assert.Equal(t, int64(290), task.Size)
-	assert.Equal(t, "a719c7ec64c516a6e159d26a70cb4225", task.Hash)
+	assert.Equal(t, int64(288), task.Size)
+	assert.Equal(t, "26d24a995934273c62e95e6952994f8a", task.Hash)
 	assertArchiveFile(t, task, "messages2.jsonl")
 
 	DeleteArchiveFile(task)
@@ -258,8 +258,8 @@ func TestCreateRunArchive(t *testing.T) {
 
 	// should have no records and be an empty gzip file
 	assert.Equal(t, 0, task.RecordCount)
-	assert.Equal(t, int64(23), task.Size)
-	assert.Equal(t, "f0d79988b7772c003d04a28bd7417a62", task.Hash)
+	assert.Equal(t, int64(20), task.Size)
+	assert.Equal(t, "163be0a88c70ca629fd516dbaadad96a", task.Hash)
 
 	DeleteArchiveFile(task)
 
@@ -270,7 +270,7 @@ func TestCreateRunArchive(t *testing.T) {
 	// should have two record
 	assert.Equal(t, 2, task.RecordCount)
 	assert.Equal(t, int64(642), task.Size)
-	assert.Equal(t, "f793f863f5e060b9d67c5688a555da6a", task.Hash)
+	assert.Equal(t, "00f7f0e6e8ed4f3c14d31767ac7d94fd", task.Hash)
 	assertArchiveFile(t, task, "runs1.jsonl")
 
 	DeleteArchiveFile(task)
@@ -289,8 +289,8 @@ func TestCreateRunArchive(t *testing.T) {
 
 	// should have one record
 	assert.Equal(t, 1, task.RecordCount)
-	assert.Equal(t, int64(497), task.Size)
-	assert.Equal(t, "074de71dfb619c78dbac5b6709dd66c2", task.Hash)
+	assert.Equal(t, int64(499), task.Size)
+	assert.Equal(t, "2c894f130be35db1d965eca855c9814d", task.Hash)
 	assertArchiveFile(t, task, "runs2.jsonl")
 
 	DeleteArchiveFile(task)
