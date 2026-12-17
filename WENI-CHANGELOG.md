@@ -1,3 +1,7 @@
+1.7.3
+----------
+ * fix: omit canned ACL on archive S3 uploads (BucketOwnerEnforced rejects x-amz-acl)
+
 1.7.2
 ----------
  * feat: S3 default credential chain (IRSA) when ARCHIVER_AWS_* keys are absent
