@@ -139,7 +139,9 @@ func UploadToS3(ctx context.Context, s3Client s3iface.S3API, bucket string, path
 	hashBytes, _ := hex.DecodeString(archive.Hash)
 	md5 := base64.StdEncoding.EncodeToString(hashBytes)
 
-	// if this fits into a single part, upload that way
+	// Do not set ACL: buckets with Object Ownership Bucket owner enforced
+	// reject x-amz-acl (AccessControlListNotSupported). Objects stay private
+	// via bucket policy.
 	if archive.Size <= 5e9 {
 		params := &s3.PutObjectInput{
 			Bucket:          aws.String(bucket),
@@ -147,7 +149,6 @@ func UploadToS3(ctx context.Context, s3Client s3iface.S3API, bucket string, path
 			Key:             aws.String(path),
 			ContentType:     aws.String("application/json"),
 			ContentEncoding: aws.String("gzip"),
-			ACL:             aws.String(s3.BucketCannedACLPrivate),
 			ContentMD5:      aws.String(md5),
 			Metadata:        map[string]*string{"md5chksum": aws.String(md5)},
 		}
@@ -169,7 +170,6 @@ func UploadToS3(ctx context.Context, s3Client s3iface.S3API, bucket string, path
 			Body:            f,
 			ContentType:     aws.String("application/json"),
 			ContentEncoding: aws.String("gzip"),
-			ACL:             aws.String(s3.BucketCannedACLPrivate),
 		}
 
 		_, err = uploader.UploadWithContext(ctx, params)
