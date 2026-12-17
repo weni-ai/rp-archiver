@@ -22,15 +22,75 @@ import (
 
 var s3BucketURL = "https://%s.s3.amazonaws.com%s"
 
-// NewS3Client creates a new s3 client from the passed in config, testing it as necessary
-func NewS3Client(config *Config) (s3iface.S3API, error) {
-	s3Session, err := session.NewSession(&aws.Config{
-		Credentials:      credentials.NewStaticCredentials(config.AWSAccessKeyID, config.AWSSecretAccessKey, ""),
+const (
+	defaultAWSAccessKeyID     = "missing_aws_access_key_id"
+	defaultAWSSecretAccessKey = "missing_aws_secret_access_key"
+
+	S3CredentialsStaticKeys   = "static_keys"
+	S3CredentialsDefaultChain = "default_chain"
+)
+
+// ErrPartialS3Credentials is returned when only one of access key and secret is set.
+var ErrPartialS3Credentials = fmt.Errorf("ARCHIVER_AWS_ACCESS_KEY_ID and ARCHIVER_AWS_SECRET_ACCESS_KEY must be set together")
+
+func s3KeyAbsent(value, placeholder string) bool {
+	return value == "" || value == placeholder
+}
+
+// s3Credentials returns static credentials when both keys are set, nil credentials
+// (SDK default chain, e.g. IRSA) when both are absent, and an error when only one is set.
+// NewConfig placeholders count as absent so unsetting archiver-secret falls through to IRSA.
+func s3Credentials(config *Config) (*credentials.Credentials, string, error) {
+	accessAbsent := s3KeyAbsent(config.AWSAccessKeyID, defaultAWSAccessKeyID)
+	secretAbsent := s3KeyAbsent(config.AWSSecretAccessKey, defaultAWSSecretAccessKey)
+	switch {
+	case !accessAbsent && !secretAbsent:
+		return credentials.NewStaticCredentials(config.AWSAccessKeyID, config.AWSSecretAccessKey, ""), S3CredentialsStaticKeys, nil
+	case accessAbsent && secretAbsent:
+		return nil, S3CredentialsDefaultChain, nil
+	default:
+		return nil, "", ErrPartialS3Credentials
+	}
+}
+
+// s3SessionConfig must not carry S3-only settings: the web-identity provider builds
+// its STS client from the session, so an S3 endpoint here would send
+// AssumeRoleWithWebIdentity to S3.
+func s3SessionConfig(region string, creds *credentials.Credentials) *aws.Config {
+	cfg := &aws.Config{Region: aws.String(region)}
+	if creds != nil {
+		cfg.Credentials = creds
+	}
+	return cfg
+}
+
+func s3ServiceConfig(config *Config) *aws.Config {
+	return &aws.Config{
 		Endpoint:         aws.String(config.S3Endpoint),
-		Region:           aws.String(config.S3Region),
 		DisableSSL:       aws.Bool(config.S3DisableSSL),
 		S3ForcePathStyle: aws.Bool(config.S3ForcePathStyle),
-	})
+	}
+}
+
+// newS3Session builds the AWS session. Static keys use an explicit provider. The default
+// chain (IRSA) needs SharedConfigEnable so aws-sdk-go reads AWS_WEB_IDENTITY_TOKEN_FILE
+// and AWS_ROLE_ARN. v1.13.47's chain has neither, and staging failed with
+// NoCredentialProviders after the Secret was emptied.
+func newS3Session(region string, creds *credentials.Credentials) (*session.Session, error) {
+	opts := session.Options{Config: *s3SessionConfig(region, creds)}
+	if creds == nil {
+		opts.SharedConfigState = session.SharedConfigEnable
+	}
+	return session.NewSessionWithOptions(opts)
+}
+
+// NewS3Client creates a new s3 client from the passed in config, testing it as necessary
+func NewS3Client(config *Config) (s3iface.S3API, error) {
+	creds, mode, err := s3Credentials(config)
+	if err != nil {
+		return nil, err
+	}
+	s3Session, err := newS3Session(config.S3Region, creds)
 	if err != nil {
 		return nil, err
 	}
@@ -38,7 +98,8 @@ func NewS3Client(config *Config) (s3iface.S3API, error) {
 		logrus.WithField("headers", r.HTTPRequest.Header).WithField("service", r.ClientInfo.ServiceName).WithField("operation", r.Operation).WithField("params", r.Params).Debug("making aws request")
 	})
 
-	s3Client := s3.New(s3Session)
+	s3Client := s3.New(s3Session, s3ServiceConfig(config))
+	logrus.WithField("s3_credentials", mode).Info("s3 client initialized")
 
 	// test out our S3 credentials
 	err = TestS3(s3Client, config.S3Bucket)

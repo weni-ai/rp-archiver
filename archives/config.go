@@ -68,8 +68,8 @@ func NewConfig() *Config {
 		S3DisableSSL:     false,
 		S3ForcePathStyle: false,
 
-		AWSAccessKeyID:     "missing_aws_access_key_id",
-		AWSSecretAccessKey: "missing_aws_secret_access_key",
+		AWSAccessKeyID:     defaultAWSAccessKeyID,
+		AWSSecretAccessKey: defaultAWSSecretAccessKey,
 
 		TempDir:    "/tmp",
 		KeepFiles:  false,
