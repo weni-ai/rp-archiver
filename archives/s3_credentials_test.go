@@ -89,6 +89,28 @@ func TestS3SessionConfigOmitsEndpoint(t *testing.T) {
 	assert.Nil(t, emptyCfg.Endpoint)
 }
 
+func TestNewS3SessionDefaultChainEnablesSharedConfig(t *testing.T) {
+	sess, err := newS3Session("sa-east-1", nil)
+	require.NoError(t, err)
+	require.NotNil(t, sess)
+	assert.Equal(t, "sa-east-1", *sess.Config.Region)
+	assert.Nil(t, sess.Config.Endpoint)
+}
+
+func TestNewS3SessionStaticKeepsExplicitCredentials(t *testing.T) {
+	config := NewConfig()
+	config.AWSAccessKeyID = "AKIATEST"
+	config.AWSSecretAccessKey = "secret-test"
+	creds, _, err := s3Credentials(config)
+	require.NoError(t, err)
+
+	sess, err := newS3Session("us-east-1", creds)
+	require.NoError(t, err)
+	got, err := sess.Config.Credentials.Get()
+	require.NoError(t, err)
+	assert.Equal(t, "AKIATEST", got.AccessKeyID)
+}
+
 func TestNewS3ClientPartialCredentials(t *testing.T) {
 	config := NewConfig()
 	config.AWSAccessKeyID = "AKIATEST"

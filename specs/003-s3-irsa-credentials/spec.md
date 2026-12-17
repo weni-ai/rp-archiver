@@ -27,6 +27,7 @@
 
 - One credential helper used by `NewS3Client` and `NewCallRecordingsS3Client`.
 - Session without S3-only settings; S3 endpoint / SSL / path-style on the service client only.
+- `aws-sdk-go` at least `v1.38.8` (same as `weni-webchat-socket`), because `v1.13.47`'s default chain has no web-identity provider and fails with `NoCredentialProviders` under IRSA.
 - Startup log of the credential mode (`static_keys` or `default_chain`).
 - Tests for static, default-chain, partial, and placeholder-as-absent cases.
 - README and `WENI-CHANGELOG.md` (`1.8.0`).
@@ -118,6 +119,7 @@ Surveyed on `001-call-recordings-retention` at `721126a`:
 
 - Placeholders count as absent so unsetting the Secret (env missing) matches emptying the values.
 - `Credentials: nil` (omitted) is the documented SDK signal for the default chain. An empty `NewStaticCredentials("", "")` is not that signal.
+- Default-chain sessions use `session.NewSessionWithOptions` with `SharedConfigEnable` so the SDK reads `AWS_WEB_IDENTITY_TOKEN_FILE` and `AWS_ROLE_ARN`. Staging on 2026-12-17 with `v1.13.47` logged `s3_credentials=default_chain` then `NoCredentialProviders`.
 - Endpoint stays off the session for the same reason as `weni-webchat-socket`: IRSA STS built from session config would hit S3 (`405 MethodNotAllowed`).
 - Spec `001` recorded static keys as the recordings identity. This spec does not edit `001`; with keys present that identity is unchanged, with keys absent it becomes the `flows` role.
 

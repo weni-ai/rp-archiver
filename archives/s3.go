@@ -72,13 +72,25 @@ func s3ServiceConfig(config *Config) *aws.Config {
 	}
 }
 
+// newS3Session builds the AWS session. Static keys use an explicit provider. The default
+// chain (IRSA) needs SharedConfigEnable so aws-sdk-go reads AWS_WEB_IDENTITY_TOKEN_FILE
+// and AWS_ROLE_ARN. v1.13.47's chain has neither, and staging failed with
+// NoCredentialProviders after the Secret was emptied.
+func newS3Session(region string, creds *credentials.Credentials) (*session.Session, error) {
+	opts := session.Options{Config: *s3SessionConfig(region, creds)}
+	if creds == nil {
+		opts.SharedConfigState = session.SharedConfigEnable
+	}
+	return session.NewSessionWithOptions(opts)
+}
+
 // NewS3Client creates a new s3 client from the passed in config, testing it as necessary
 func NewS3Client(config *Config) (s3iface.S3API, error) {
 	creds, mode, err := s3Credentials(config)
 	if err != nil {
 		return nil, err
 	}
-	s3Session, err := session.NewSession(s3SessionConfig(config.S3Region, creds))
+	s3Session, err := newS3Session(config.S3Region, creds)
 	if err != nil {
 		return nil, err
 	}

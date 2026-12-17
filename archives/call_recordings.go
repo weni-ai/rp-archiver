@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/aws/session"
 	"github.com/aws/aws-sdk-go/service/s3"
 	"github.com/aws/aws-sdk-go/service/s3/s3iface"
 	"github.com/pkg/errors"
@@ -102,14 +101,15 @@ func callRecordingsSessionConfig(config *Config) (*aws.Config, string, error) {
 // NewCallRecordingsS3Client builds the S3 client for the call recordings bucket. It uses the same
 // credential decision as the archive client, the recordings region, and logs no request headers.
 func NewCallRecordingsS3Client(config *Config) (s3iface.S3API, error) {
-	sessionCfg, mode, err := callRecordingsSessionConfig(config)
+	creds, mode, err := s3Credentials(config)
 	if err != nil {
 		return nil, err
 	}
-	s3Session, err := session.NewSession(sessionCfg)
+	s3Session, err := newS3Session(config.CallRecordingsRegion, creds)
 	if err != nil {
 		return nil, errors.Wrap(err, "error creating call recordings S3 session")
 	}
+	s3Session.Config.MaxRetries = aws.Int(callRecordingsS3MaxRetries)
 	logrus.WithField("s3_credentials", mode).Info("call recordings s3 client initialized")
 	return s3.New(s3Session, s3ServiceConfig(config)), nil
 }
