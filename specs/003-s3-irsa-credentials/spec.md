@@ -30,7 +30,7 @@
 - `aws-sdk-go` at least `v1.38.8` (same as `weni-webchat-socket`), because `v1.13.47`'s default chain has no web-identity provider and fails with `NoCredentialProviders` under IRSA.
 - Startup log of the credential mode (`static_keys` or `default_chain`).
 - Tests for static, default-chain, partial, and placeholder-as-absent cases.
-- README and `WENI-CHANGELOG.md` (`1.8.0`).
+- README and `WENI-CHANGELOG.md` (`1.7.2`).
 
 **Out of scope here**:
 
@@ -84,7 +84,7 @@ Surveyed on `001-call-recordings-retention` at `721126a`:
 
 ## Rollout
 
-- Release: `1.8.0` (minor: credential fallback; static keys still the production path until Cloud empties the Secret).
+- Release: `1.7.2` (patch: credential fallback; static keys still the production path until Cloud empties the Secret).
 - Order: merge on top of `001-call-recordings-retention` → image in staging with the Secret **still populated** → notify Cloud → Cloud empties `archiver-secret` in `flows-staging` and confirms role-signed requests → production image → Cloud repeats in `flows`.
 - Rollback: restore the keys in the Secret. The static path remains in this binary.
 - This image does not require Cloud to touch the Secret before Engine says the staging tag is running.
@@ -105,8 +105,8 @@ Surveyed on `001-call-recordings-retention` at `721126a`:
 | X. Verified Archive Before Deletion | Deletion path not changed | none |
 | XI. Scalability and Peak Load | No new load | none |
 | XII. Observability and Diagnosable Errors | Mode log without secrets. Recordings client still has no header logger | Archive client debug handler still logs signed headers (pre-existing, not expanded) |
-| XIII. Versioned Contracts | No new public contract; `1.8.0` | none |
-| XIV. Changelog Maintenance | `WENI-CHANGELOG.md` `1.8.0` | none |
+| XIII. Versioned Contracts | No new public contract; `1.7.2` | none |
+| XIV. Changelog Maintenance | `WENI-CHANGELOG.md` `1.7.2` | none |
 | XV. Tests Exercise Flows | Credential decision tested at the real helpers used by both clients | Default-chain tests do not call live AWS (Principle XVIII) |
 | XVI. Explicit Over Clever | Shared helper; placeholders named constants | none |
 | XVII. Explicit, Scoped Authorization | No endpoint added | none |

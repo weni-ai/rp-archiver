@@ -1,4 +1,4 @@
-1.8.0
+1.7.2
 ----------
  * feat: S3 default credential chain (IRSA) when ARCHIVER_AWS_* keys are absent
  * chore: bump aws-sdk-go to v1.38.8 so the default chain can assume the pod IRSA role
